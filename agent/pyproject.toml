@@ -1,0 +1,28 @@
+[project]
+name = "saathi-agent"
+version = "0.1.0"
+description = "Saathi phone agent: answers forwarded calls before elderly parents do (LiveKit + Vobiz SIP)."
+requires-python = ">=3.10"
+dependencies = [
+  "livekit-agents~=1.9",
+  "aiohttp>=3.9",
+  "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -61,6 +61,22 @@ Unknown caller ─► parent's phone (unanswered/forwarded) ─► Saathi number
 `analyzeTranscript()` — deterministic, explainable, unit-tested, and free to run on every turn.
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## The phone agent (`agent/`)
+
+A LiveKit Agents worker that answers calls arriving on the Saathi number through a Vobiz SIP trunk.
+
+- Greets: *"This is Saathi, an AI call assistant answering for Kamla ji. May I know your name, and what this call is about?"*
+- Sends every final caller sentence to `/api/check`; on the first **SCAM** verdict it says one closing line and hangs up.
+- Saved family numbers (`FAMILY_NUMBERS`) are never screened.
+- Reports every call to `/api/calls` (Bearer secret) so the family dashboard updates live.
+- If the verdict service is unreachable it fails safe to *suspicious*, never to *genuine*.
+
+```bash
+cd agent && cp .env.example .env   # fill LiveKit + AGENT_SECRET
+uv sync && uv run pytest -q && uv run python saathi_agent.py dev
+```
+Telephony: Vobiz DID → Vobiz inbound trunk → LiveKit SIP URI → LiveKit inbound trunk → dispatch rule to agent `saathi`.
+
 ## Security · Accessibility · Ethics
 
 - Zod on every input, Bearer secret with timing-safe compare for agent reports, rate limiting, CSP/HSTS/X-Frame-Options/nosniff/Permissions-Policy, caller numbers masked at write time, no raw audio stored. [docs/SECURITY.md](docs/SECURITY.md)
@@ -70,9 +86,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Testing
 
 ```bash
-npm run verify    # lint + typecheck + unit tests + production build
+npm run verify                       # web: lint + typecheck + unit tests + production build
+cd agent && uv run pytest -q         # agent: screening logic (ruff + mypy --strict also run in CI)
 ```
-41 unit tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
+41 web unit tests and 9 agent tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
 classes, extractors and false-positive guards (e.g. a postal *pin code* is not a *PIN* request).
 See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
