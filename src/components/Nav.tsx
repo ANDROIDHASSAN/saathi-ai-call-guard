@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 
 const LINKS: readonly { href: string; label: string }[] = [
   { href: "/agent", label: "Agent" },
@@ -11,7 +10,7 @@ const LINKS: readonly { href: string; label: string }[] = [
   { href: "/check", label: "Check before you pay" },
 ];
 
-export function Nav({ auth }: { readonly auth: ReactNode }) {
+export function Nav() {
   const path = usePathname();
   return (
     <header className="sticky top-0 z-20 border-b border-line/70 bg-white/80 backdrop-blur-md">
@@ -33,7 +32,6 @@ export function Nav({ auth }: { readonly auth: ReactNode }) {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          {auth}
           <Link href="/agent" className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-medium text-white hover:bg-stone-800">
             Try the agent
           </Link>

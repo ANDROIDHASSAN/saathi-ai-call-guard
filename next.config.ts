@@ -1,27 +1,17 @@
 import type { NextConfig } from "next";
 
-/** Clerk's Frontend API host is base64-encoded in the publishable key: pk_test_<base64("host$")>. */
-function clerkHost(): string {
-  const key = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
-  const encoded = key.split("_")[2];
-  return encoded ? `https://${Buffer.from(encoded, "base64").toString("utf8").replace(/\$$/, "")}` : "";
-}
-
-const clerk = clerkHost();
-/** Bot protection Clerk runs during sign-in and OAuth callbacks (Cloudflare Turnstile + Clerk Protect). */
-const turnstile = clerk ? "https://challenges.cloudflare.com https://*.protect.clerk.com" : "";
 /** The browser talks to LiveKit directly for the live agent call (signalling over wss, region lookup over https). */
 const livekit = process.env.LIVEKIT_URL ? `${process.env.LIVEKIT_URL} ${process.env.LIVEKIT_URL.replace(/^wss?/, "https")}` : "";
 const livekitCloud = process.env.LIVEKIT_URL?.includes(".livekit.cloud") ? "wss://*.livekit.cloud https://*.livekit.cloud" : "";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${clerk} ${turnstile}`,
+  "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${clerk ? "https://img.clerk.com" : ""}`,
+  "img-src 'self' data:",
   "media-src 'self' blob:",
-  `connect-src 'self' ${clerk} ${turnstile} ${livekit} ${livekitCloud}`,
-  `frame-src ${turnstile || "'none'"}`,
+  `connect-src 'self' ${livekit} ${livekitCloud}`,
+  "frame-src 'none'",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
