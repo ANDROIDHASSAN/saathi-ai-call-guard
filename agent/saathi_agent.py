@@ -136,8 +136,7 @@ async def entrypoint(ctx: JobContext) -> None:
                 )
             )
         except api.TwirpError as e:
-            sip = e.metadata.get("sip_status")
-            log.warning("dial_failed", code=e.code, message=telemetry.redact(e.message), sip=sip)
+            log.warning("dial_failed", code=e.code, message=telemetry.redact(e.message))
             ctx.shutdown(reason="dial failed")
             return
         caller = dial_to
