@@ -44,6 +44,14 @@ describe("rate limiting", () => {
     expect(allow("dial-to:+919876543210", 1, t + 601_000, 600_000)).toBe(true);
   });
 
+  it("keeps a live cap when flooded with unique keys (fails closed, never evicts)", () => {
+    const t = 3_000_000;
+    expect(allow("dial:all-test", 1, t, 3_600_000)).toBe(true);
+    for (let i = 0; i < 6_000; i += 1) allow(`flood-${i}`, 30, t, 3_600_000);
+    expect(allow("dial:all-test", 1, t + 1, 3_600_000)).toBe(false);
+    expect(allow("brand-new-key", 30, t + 2, 3_600_000)).toBe(false);
+  });
+
   it("ignores the spoofable left-most X-Forwarded-For hop", () => {
     expect(clientKey(new Headers({ "x-forwarded-for": "6.6.6.6, 10.0.0.1" }))).toBe("10.0.0.1");
     expect(clientKey(new Headers({ "x-real-ip": "1.2.3.4", "x-forwarded-for": "6.6.6.6" }))).toBe("1.2.3.4");

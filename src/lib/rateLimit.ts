@@ -10,15 +10,16 @@ function prune(now: number): void {
   for (const [key, entry] of hits) {
     if (now - entry.start >= entry.windowMs) hits.delete(key);
   }
-  // Still full after pruning (flood of unique keys): evict the oldest keys (Map keeps insertion order).
-  for (const key of hits.keys()) {
-    if (hits.size < MAX_KEYS) break;
-    hits.delete(key);
-  }
 }
 
+/**
+ * Live counters are never evicted, so a flood of unique keys cannot reset a cap such as the
+ * site-wide dial limit. If the table is still full after dropping expired windows, new keys
+ * fail closed.
+ */
 export function allow(key: string, limit = 30, now = Date.now(), windowMs = WINDOW_MS): boolean {
   if (hits.size >= MAX_KEYS) prune(now);
+  if (hits.size >= MAX_KEYS && !hits.has(key)) return false;
   const entry = hits.get(key);
   if (!entry || now - entry.start >= entry.windowMs) {
     hits.set(key, { count: 1, start: now, windowMs });

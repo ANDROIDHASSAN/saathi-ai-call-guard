@@ -1,3 +1,4 @@
+/** "Check before you pay" API: rate-limited, Zod-validated, verdict from the deterministic Stage Tracker. */
 import { NextResponse } from "next/server";
 import { CheckRequest } from "@/lib/schemas";
 import { analyzeTranscript } from "@/lib/stageTracker";

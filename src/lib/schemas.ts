@@ -1,3 +1,4 @@
+/** Zod schemas for every trust boundary: browser input, agent reports and dial requests. */
 import { z } from "zod";
 
 /** Input from the browser "Check before you pay" box. */

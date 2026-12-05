@@ -1,3 +1,7 @@
+/**
+ * Call log API. POST: the phone agent reports a screened call (Bearer secret, Zod-validated,
+ * verdict re-derived by the Stage Tracker, numbers masked). GET: the family dashboard reads the log.
+ */
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { CallReport } from "@/lib/schemas";

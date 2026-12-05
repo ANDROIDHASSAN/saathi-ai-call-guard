@@ -1,3 +1,4 @@
+/** Text-to-speech proxy: speaks only allow-listed demo lines, so the server key cannot be used as a free TTS. */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { allow, clientKey } from "@/lib/rateLimit";

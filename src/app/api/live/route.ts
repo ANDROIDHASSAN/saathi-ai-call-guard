@@ -1,3 +1,4 @@
+/** Live browser call API: issues a short-lived LiveKit token and dispatches the Saathi agent into a capped room. */
 import { NextResponse } from "next/server";
 import { AccessToken, RoomAgentDispatch, RoomConfiguration, RoomServiceClient } from "livekit-server-sdk";
 import { allow, clientKey } from "@/lib/rateLimit";

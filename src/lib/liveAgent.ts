@@ -1,5 +1,6 @@
 "use client";
 
+/** Browser side of a live call: joins the LiveKit room, plays the agent's audio and streams transcript lines. */
 import { Room, RoomEvent, Track, type RemoteTrack } from "livekit-client";
 import type { TranscriptLine } from "./recordings";
 

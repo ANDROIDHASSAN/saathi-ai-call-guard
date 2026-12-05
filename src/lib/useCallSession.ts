@@ -1,5 +1,6 @@
 "use client";
 
+/** React hook that runs one call session (demo scenario or live agent) as a small state machine of phases. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Analysis, Verdict } from "./stageTracker";
 import type { Scenario } from "./demoData";

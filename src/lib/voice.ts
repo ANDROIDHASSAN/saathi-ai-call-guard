@@ -1,5 +1,6 @@
 "use client";
 
+/** Plays demo lines with cached server TTS clips and falls back to the browser's speech synthesis. */
 import { speak, stopSpeaking } from "./speech";
 import type { Voice } from "./voiceLines";
 
