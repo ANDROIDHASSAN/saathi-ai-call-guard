@@ -4,7 +4,7 @@
 | Part | Tech | Responsibility |
 |---|---|---|
 | Voice agent (`agent/`) | LiveKit Agents (Python), Vobiz SIP trunk | Answers forwarded calls, asks who is calling and why, keeps the transcript, ends scam calls politely |
-| Web app (`web/`) | Next.js 15 App Router, TypeScript strict, Tailwind, Zod | Verdict engine, APIs, family dashboard, "Check before you pay" |
+| Web app (repo root) | Next.js 15 App Router, TypeScript strict, Tailwind, Zod | Verdict engine, APIs, family dashboard, "Check before you pay" |
 | Verdict engine | Pure TypeScript functions | `analyzeTranscript()` → verdict, stages, reasons, indicators |
 
 ## Scam Stage Tracker

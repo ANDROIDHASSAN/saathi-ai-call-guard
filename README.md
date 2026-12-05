@@ -25,7 +25,7 @@ stopped **before a single word reaches the parent** — and the scammer's UPI ID
 | Brief requirement | How Saathi meets it | Where |
 |---|---|---|
 | Pick a stage: the approach | Unknown calls are forwarded to Saathi's number and answered by the AI first | `agent/`, `HowItWorks.tsx` |
-| Spot the scam | **Scam Stage Tracker**: deterministic rules over the call transcript (Authority → Fear → Isolation → Payment) | `web/src/lib/stageTracker.ts`, `scamRules.ts` |
+| Spot the scam | **Scam Stage Tracker**: deterministic rules over the call transcript (Authority → Fear → Isolation → Payment) | `src/lib/stageTracker.ts`, `scamRules.ts` |
 | Stop it before money or data is lost | Scam calls never reach the parent; OTP/PIN/remote-app asks are an instant block | `stageTracker.ts` (`CRITICAL_ASKS`) |
 | Stop it for others too | Payment destinations (UPI, account, IFSC, phone) are extracted and power **Check before you pay** | `extractors.ts`, `api/check/route.ts` |
 | Fake calls, digital arrest, fake police/CBI | Authority + isolation rules; "no digital arrest exists" fact | `scamRules.ts` |
@@ -40,7 +40,7 @@ stopped **before a single word reaches the parent** — and the scammer's UPI ID
 ## Judge quickstart (zero keys, 60 seconds)
 
 ```bash
-cd web && npm install && npm run dev     # http://localhost:3000
+npm install && npm run dev     # http://localhost:3000
 ```
 
 1. **Live call feed** shows five screened calls. *Fake CBI officer* → ⛔ SCAM, all four stages reached, UPI `rbi.verify@okaxis` captured. *Genuine Uber driver* → ✅ looks genuine.
@@ -70,7 +70,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Testing
 
 ```bash
-cd web && npm run verify    # lint + typecheck + unit tests + production build
+npm run verify    # lint + typecheck + unit tests + production build
 ```
 41 unit tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
 classes, extractors and false-positive guards (e.g. a postal *pin code* is not a *PIN* request).

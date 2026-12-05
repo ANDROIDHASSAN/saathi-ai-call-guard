@@ -45,11 +45,11 @@ Web app (the deployed link):
 8. **Works with zero keys** (`DEMO_MODE`): seeded call log and scenarios. No tricks aimed at the grader.
 
 ## 4. Stack
-- `web/`: Next.js 15 App Router + TS strict + Tailwind + Zod. Store: in-memory, Firestore optional. Vitest +
+- repo root: Next.js 15 App Router + TS strict + Tailwind + Zod. Store: in-memory, Firestore optional. Vitest +
   Playwright + @axe-core/playwright. Deploy to Cloud Run (Vercel as fallback).
 - `agent/`: Python LiveKit Agents worker, Vobiz SIP inbound trunk, Gemini (or the existing LLM/STT/TTS), and the tool
-  `report_call(signals, payment_destinations, summary)` → POST `web/api/calls` (signed with a shared secret). pytest.
-- Single source of truth for rules: `web/src/lib/scamRules.ts` + `services.ts`. The agent never re-implements them; it calls `/api/check`.
+  `report_call(signals, payment_destinations, summary)` → POST `/api/calls` (signed with a shared secret). pytest.
+- Single source of truth for rules: `src/lib/scamRules.ts` + `services.ts`. The agent never re-implements them; it calls `/api/check`.
 
 ## 5. Scam Stage Tracker (the named innovation)
 A genuine authority follows a slow, written, in-person process. A scam **compresses** it into one call:

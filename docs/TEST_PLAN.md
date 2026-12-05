@@ -1,6 +1,6 @@
 # Test plan
 
-Run: `cd web && npm run verify` (lint → typecheck → unit tests → production build).
+Run: `npm run verify` (lint → typecheck → unit tests → production build).
 
 | Suite | What it proves |
 |---|---|
