@@ -98,3 +98,10 @@ def test_dial_target_is_validated() -> None:
     assert parse_dial_target("not json") == ""
     assert parse_dial_target('["+919876543210"]') == ""
     assert parse_dial_target(None) == ""
+
+
+def test_logs_never_contain_digit_sequences() -> None:
+    from telemetry import redact
+
+    assert redact("my OTP is 482913 and account 1234567890") == "my OTP is [redacted] and account [redacted]"
+    assert redact("I am 25") == "I am 25"

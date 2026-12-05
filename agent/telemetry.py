@@ -7,6 +7,8 @@ Every line is prefixed with the call id so a whole call can be followed with one
 from __future__ import annotations
 
 import logging
+import os
+import re
 import time
 from dataclasses import dataclass, field
 
@@ -22,6 +24,14 @@ from livekit.agents import (
 )
 
 logger = logging.getLogger("saathi")
+# Transcript text is personal data: logged only when explicitly enabled, and digits are always redacted.
+LOG_TRANSCRIPTS = os.environ.get("LOG_TRANSCRIPTS", "") == "1"
+_DIGITS = re.compile(r"\d{3,}")
+
+
+def redact(text: str) -> str:
+    """Hides OTPs, account and phone numbers before anything reaches a log."""
+    return _DIGITS.sub("[redacted]", text)
 
 
 def mask(number: str) -> str:
@@ -56,7 +66,8 @@ def attach(session: AgentSession[None], log: CallLog) -> None:
         role = getattr(ev.item, "role", None)
         text = getattr(ev.item, "text_content", None)
         if role and text:
-            log.info("say" if role == "assistant" else "heard", role=role, text=text)
+            shown = redact(text) if LOG_TRANSCRIPTS else f"<{len(text)} chars>"
+            log.info("say" if role == "assistant" else "heard", role=role, text=shown)
 
     @session.on("agent_state_changed")
     def _agent_state(ev: AgentStateChangedEvent) -> None:
