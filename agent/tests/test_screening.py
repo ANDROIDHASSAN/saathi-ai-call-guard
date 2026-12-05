@@ -4,6 +4,7 @@ from screening import (
     build_report,
     guess_identity,
     is_family,
+    parse_dial_target,
     parse_family_numbers,
     parse_verdict,
     to_e164,
@@ -88,3 +89,12 @@ def test_instructions_forbid_sharing_and_payment() -> None:
     lowered = INSTRUCTIONS.lower()
     for rule in ("never share", "never agree to pay", "do not comply", "never pretend to be human"):
         assert rule in lowered
+
+
+def test_dial_target_is_validated() -> None:
+    assert parse_dial_target('{"phone_number": "9876543210"}') == "+919876543210"
+    assert parse_dial_target('{"phone_number": "+447700900123"}') == "+447700900123"
+    assert parse_dial_target('{"phone_number": "call me"}') == ""
+    assert parse_dial_target("not json") == ""
+    assert parse_dial_target('["+919876543210"]') == ""
+    assert parse_dial_target(None) == ""

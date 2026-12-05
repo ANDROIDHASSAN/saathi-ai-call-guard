@@ -7,6 +7,7 @@ does not need LiveKit, so it can be unit-tested on its own.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Literal
@@ -133,6 +134,18 @@ class CallState:
         if verdict == "scam" or (verdict == "suspicious" and self.verdict == "genuine"):
             self.verdict = verdict
         return escalated
+
+
+def parse_dial_target(metadata: str | None) -> str:
+    """Reads the number to dial from job metadata ({"phone_number": "+91..."}); '' if absent/invalid."""
+    if not metadata:
+        return ""
+    try:
+        data = json.loads(metadata)
+    except ValueError:
+        return ""
+    raw = data.get("phone_number") if isinstance(data, dict) else None
+    return to_e164(raw) if isinstance(raw, str) else ""
 
 
 def parse_verdict(value: object) -> Verdict:

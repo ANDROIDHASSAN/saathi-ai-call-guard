@@ -13,6 +13,7 @@ import os
 
 import aiohttp
 from dotenv import load_dotenv
+from livekit import api
 from livekit.agents import (
     Agent,
     AgentServer,
@@ -35,6 +36,7 @@ from screening import (
     build_report,
     guess_identity,
     is_family,
+    parse_dial_target,
     parse_family_numbers,
     parse_verdict,
     to_e164,
@@ -47,6 +49,7 @@ API_BASE = os.environ.get("SAATHI_API_BASE", "https://saathi-ai-call-guard.verce
 AGENT_SECRET = os.environ.get("AGENT_SECRET", "")
 FAMILY = parse_family_numbers(os.environ.get("FAMILY_NUMBERS"))
 HTTP_TIMEOUT = aiohttp.ClientTimeout(total=4)
+OUTBOUND_TRUNK_ID = os.environ.get("SIP_OUTBOUND_TRUNK_ID", "")
 STT_LANGUAGE = os.environ.get("SARVAM_STT_LANGUAGE", "unknown")
 
 END_CALL_HINT = (
@@ -106,7 +109,20 @@ async def report_call(http: aiohttp.ClientSession, state: CallState) -> None:
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     caller = ""
-    if not ctx.is_fake_job():  # console mode has no SIP caller to wait for
+    dial_to = parse_dial_target(ctx.job.metadata)
+    if dial_to and OUTBOUND_TRUNK_ID:
+        # Outbound demo: Saathi dials the number and screens whoever answers.
+        await ctx.api.sip.create_sip_participant(
+            api.CreateSIPParticipantRequest(
+                room_name=ctx.room.name,
+                sip_trunk_id=OUTBOUND_TRUNK_ID,
+                sip_call_to=dial_to,
+                participant_identity="caller",
+                wait_until_answered=True,
+            )
+        )
+        caller = dial_to
+    elif not ctx.is_fake_job():  # console mode has no SIP caller to wait for
         participant = await ctx.wait_for_participant()
         caller = to_e164(participant.attributes.get("sip.phoneNumber"))
     state = CallState(caller_number=caller, from_family=is_family(caller, FAMILY))
