@@ -10,8 +10,11 @@ function prune(now: number): void {
   for (const [key, entry] of hits) {
     if (now - entry.start >= WINDOW_MS) hits.delete(key);
   }
-  // Still full after pruning (flood of unique keys): start over rather than grow without bound.
-  if (hits.size >= MAX_KEYS) hits.clear();
+  // Still full after pruning (flood of unique keys): evict the oldest keys (Map keeps insertion order).
+  for (const key of hits.keys()) {
+    if (hits.size < MAX_KEYS) break;
+    hits.delete(key);
+  }
 }
 
 export function allow(key: string, limit = 30, now = Date.now()): boolean {
@@ -26,8 +29,9 @@ export function allow(key: string, limit = 30, now = Date.now()): boolean {
 }
 
 /**
- * Client IP from the hosting platform's trusted header. The left-most X-Forwarded-For entry is
- * client-controlled, so we use the platform-set x-real-ip, else the right-most (proxy-added) hop.
+ * Client IP from the hosting platform's trusted header. On Vercel and Cloud Run the edge overwrites
+ * x-real-ip / appends the right-most X-Forwarded-For hop, so those are platform-set. The left-most
+ * X-Forwarded-For entry is client-controlled and is never used.
  */
 export function clientKey(headers: Headers): string {
   const real = headers.get("x-real-ip")?.trim();
