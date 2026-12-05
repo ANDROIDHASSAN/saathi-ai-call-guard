@@ -8,7 +8,7 @@ import { StageBar } from "./StageBar";
 interface CheckResult {
   readonly verdict: Verdict;
   readonly analysis: Analysis;
-  readonly knownScams: { value: string; claimedIdentity: string; receivedAt: string }[];
+  readonly knownScams: { value: string; claimedIdentity: string }[];
 }
 
 const NEXT_STEP: Record<Verdict, string> = {
@@ -76,7 +76,7 @@ export function CheckBox() {
         <div className="mt-5 flex flex-col gap-3" aria-live="polite">
           <VerdictBadge verdict={result.verdict} />
           {result.knownScams.map((k) => (
-            <p key={`${k.value}-${k.receivedAt}`} className="text-lg font-semibold text-red-800">
+            <p key={k.value} className="text-lg font-semibold text-red-800">
               {k.value} was given by a scammer posing as &ldquo;{k.claimedIdentity}&rdquo; on a call Saathi blocked.
             </p>
           ))}

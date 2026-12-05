@@ -3,7 +3,6 @@ import { CheckRequest } from "@/lib/schemas";
 import { analyzeTranscript } from "@/lib/stageTracker";
 import { findIndicator } from "@/lib/callStore";
 import { allow, clientKey } from "@/lib/rateLimit";
-import { mask } from "@/lib/extractors";
 
 /** "Check before you pay": analyse pasted text and look up any UPI ID / number in the scam log. */
 export async function POST(req: Request): Promise<NextResponse> {
@@ -17,13 +16,9 @@ export async function POST(req: Request): Promise<NextResponse> {
 
   const { text } = parsed.data;
   const analysis = analyzeTranscript(text, { fromFamilyNumber: false });
-  const candidates = [text.trim(), ...analysis.indicators.map((i) => i.value)];
+  const candidates = analysis.indicators.filter((i) => i.kind === "upi" || i.kind === "url").map((i) => i.value);
   const knownScams = [...new Set(candidates)].flatMap((value) =>
-    findIndicator(value).map((call) => ({
-      value: value.includes("@") ? value : mask(value),
-      claimedIdentity: call.claimedIdentity,
-      receivedAt: call.receivedAt,
-    })),
+    findIndicator(value).slice(0, 1).map((call) => ({ value, claimedIdentity: call.claimedIdentity })),
   );
 
   const verdict = knownScams.length > 0 ? "scam" : analysis.verdict;

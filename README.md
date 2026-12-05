@@ -72,7 +72,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ```bash
 cd web && npm run verify    # lint + typecheck + unit tests + production build
 ```
-35 unit tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
+41 unit tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
 classes, extractors and false-positive guards (e.g. a postal *pin code* is not a *PIN* request).
 See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
