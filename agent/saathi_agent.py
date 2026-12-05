@@ -19,11 +19,14 @@ from livekit.agents import (
     AgentServer,
     AgentSession,
     JobContext,
+    JobProcess,
+    TurnHandlingOptions,
     UserInputTranscribedEvent,
     cli,
 )
 from livekit.agents.beta import EndCallTool
-from livekit.plugins import elevenlabs, openai, sarvam
+from livekit.plugins import openai, sarvam, silero
+from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
 from screening import (
     FAMILY_MESSAGE,
@@ -49,6 +52,7 @@ API_BASE = os.environ.get("SAATHI_API_BASE", "https://saathi-ai-call-guard.verce
 AGENT_SECRET = os.environ.get("AGENT_SECRET", "")
 FAMILY = parse_family_numbers(os.environ.get("FAMILY_NUMBERS"))
 HTTP_TIMEOUT = aiohttp.ClientTimeout(total=4)
+TTS_SPEAKER = os.environ.get("SARVAM_TTS_SPEAKER", "ishita_enhi_customer")
 OUTBOUND_TRUNK_ID = os.environ.get("SIP_OUTBOUND_TRUNK_ID", "")
 STT_LANGUAGE = os.environ.get("SARVAM_STT_LANGUAGE", "unknown")
 
@@ -56,7 +60,13 @@ END_CALL_HINT = (
     "Call this once you know who is calling and why, after telling them you will let Kamla ji know."
 )
 
-server = AgentServer()
+
+def prewarm(proc: JobProcess) -> None:
+    """Loads the VAD once per worker process so calls start without a model-load delay."""
+    proc.userdata["vad"] = silero.VAD.load()
+
+
+server = AgentServer(setup_fnc=prewarm)
 
 
 class SaathiAgent(Agent):
@@ -84,7 +94,7 @@ async def check_transcript(http: aiohttp.ClientSession, transcript: str) -> Verd
                 return "suspicious"
             body = await res.json()
             return parse_verdict(body.get("verdict"))
-    except (aiohttp.ClientError, asyncio.TimeoutError):
+    except (TimeoutError, aiohttp.ClientError):
         logger.warning("verdict service unreachable; treating call as suspicious")
         return "suspicious"
 
@@ -101,7 +111,7 @@ async def report_call(http: aiohttp.ClientSession, state: CallState) -> None:
             headers={"authorization": f"Bearer {AGENT_SECRET}"},
         ) as res:
             logger.info("reported call: status=%s", res.status)
-    except (aiohttp.ClientError, asyncio.TimeoutError):
+    except (TimeoutError, aiohttp.ClientError):
         logger.warning("could not report call to the dashboard")
 
 
@@ -136,8 +146,21 @@ async def entrypoint(ctx: JobContext) -> None:
             model="gpt-4.1-mini",
             azure_deployment=os.environ.get("AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini"),
         ),
-        tts=elevenlabs.TTS(
-            model="eleven_flash_v2_5", voice_id=os.environ.get("ELEVEN_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
+        # Sarvam Bulbul v4 Flash: Indian English voice, ~0.5 s to first audio in our benchmark.
+        tts=sarvam.TTS(model="bulbul:v4-flash", target_language_code="en-IN", speaker=TTS_SPEAKER),
+        vad=ctx.proc.userdata["vad"],
+        turn_handling=TurnHandlingOptions(
+            # Semantic end-of-utterance model: waits through "uh, I am just..." instead of cutting in.
+            turn_detection=MultilingualModel(),
+            endpointing={"min_delay": 0.4, "max_delay": 2.5},
+            interruption={
+                # A scared elder or a scammer may talk over Saathi: stop speaking at once, but
+                # resume if it was only line noise.
+                "min_duration": 0.4,
+                "resume_false_interruption": True,
+                "false_interruption_timeout": 1.0,
+            },
+            preemptive_generation={"enabled": True},
         ),
     )
 

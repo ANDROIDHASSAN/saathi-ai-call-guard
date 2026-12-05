@@ -30,6 +30,10 @@ describe("analyzeTranscript", () => {
     expect(analyzeTranscript("Please read me the OTP you just received", stranger).verdict).toBe("scam");
   });
 
+  it("blocks a request for a password", () => {
+    expect(analyzeTranscript("I need your password to verify the account", stranger).verdict).toBe("scam");
+  });
+
   it("blocks remote-access app requests", () => {
     expect(analyzeTranscript("Install AnyDesk so I can help you", stranger).verdict).toBe("scam");
   });

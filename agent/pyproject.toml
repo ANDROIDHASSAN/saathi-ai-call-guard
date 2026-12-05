@@ -2,9 +2,9 @@
 name = "saathi-agent"
 version = "0.1.0"
 description = "Saathi phone agent: answers forwarded calls before elderly parents do (LiveKit + Vobiz SIP)."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-  "livekit-agents[sarvam,elevenlabs,openai]~=1.9",
+  "livekit-agents[sarvam,openai,silero,turn-detector]~=1.9",
   "aiohttp>=3.9",
   "python-dotenv>=1.0",
 ]
@@ -14,7 +14,7 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
 
 [tool.ruff]
 line-length = 110
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
