@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addCall, findIndicator, sanitiseIndicators } from "@/lib/callStore";
 import { analyzeTranscript } from "@/lib/stageTracker";
-import { allow, clientKey } from "@/lib/rateLimit";
+import { allow, allowGlobal, clientKey } from "@/lib/rateLimit";
 import { CallReport, CheckRequest, DialRequest } from "@/lib/schemas";
 
 describe("stored indicators", () => {
@@ -44,12 +44,12 @@ describe("rate limiting", () => {
     expect(allow("dial-to:+919876543210", 1, t + 601_000, 600_000)).toBe(true);
   });
 
-  it("keeps a live cap when flooded with unique keys (fails closed, never evicts)", () => {
+  it("a flood of unique clients cannot reset the site-wide cap or lock out new clients", () => {
     const t = 3_000_000;
-    expect(allow("dial:all-test", 1, t, 3_600_000)).toBe(true);
+    expect(allowGlobal("dial:all-test", 1, t, 3_600_000)).toBe(true);
     for (let i = 0; i < 6_000; i += 1) allow(`flood-${i}`, 30, t, 3_600_000);
-    expect(allow("dial:all-test", 1, t + 1, 3_600_000)).toBe(false);
-    expect(allow("brand-new-key", 30, t + 2, 3_600_000)).toBe(false);
+    expect(allowGlobal("dial:all-test", 1, t + 1, 3_600_000)).toBe(false);
+    expect(allow("brand-new-client", 30, t + 2, 3_600_000)).toBe(true);
   });
 
   it("ignores the spoofable left-most X-Forwarded-For hop", () => {
