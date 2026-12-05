@@ -83,8 +83,8 @@ def attach(session: AgentSession[None], log: CallLog) -> None:
 
     @session.on("error")
     def _error(ev: ErrorEvent) -> None:
-        log.warning("pipeline_error", source=type(ev.source).__name__, error=str(ev.error)[:200])
+        log.warning("pipeline_error", source=type(ev.source).__name__, error=redact(str(ev.error))[:200])
 
     @session.on("close")
     def _close(ev: CloseEvent) -> None:
-        log.info("session_closed", reason=str(ev.reason), error=str(ev.error) if ev.error else None)
+        log.info("session_closed", reason=str(ev.reason), error=redact(str(ev.error)) if ev.error else None)
