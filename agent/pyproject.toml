@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Saathi phone agent: answers forwarded calls before elderly parents do (LiveKit + Vobiz SIP)."
 requires-python = ">=3.10"
 dependencies = [
-  "livekit-agents~=1.9",
+  "livekit-agents[sarvam,elevenlabs,openai]~=1.9",
   "aiohttp>=3.9",
   "python-dotenv>=1.0",
 ]

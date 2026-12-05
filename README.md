@@ -31,6 +31,9 @@ stopped **before a single word reaches the parent** — and the scammer's UPI ID
 | Fake calls, digital arrest, fake police/CBI | Authority + isolation rules; "no digital arrest exists" fact | `scamRules.ts` |
 | KYC/bank, courier/parcel, delivery & ride apps | Conventions of Uber, Ola, Swiggy, Zomato, Amazon, Flipkart, couriers, banks, telecom, electricity | `services.ts` |
 | A cloned voice of a relative | Family is trusted by **number**, never by voice. "It's me, your son" from an unknown number is flagged | `stageTracker.ts` (`FAMILY_CLAIMS`) |
+| Any Indian language | Phone agent uses Sarvam `saaras:v3` in translate mode: 23 Indian languages are auto-detected and translated to English as they are transcribed, so one tracker covers Hindi, Kannada, Tamil, Telugu, Marathi, Bengali… | `agent/saathi_agent.py` |
+| Scammer on a brand-new number | Verdict depends on the script (what is said and asked), not on number reputation; scammer UPI IDs are remembered across numbers | `stageTracker.ts`, `NewNumber.tsx` |
+| Help in the moment, live | "Be the scammer — live": speak as the caller in the browser and watch each stage light up and the call get cut | `LiveCall.tsx` |
 | Caller-ID signals | 1600-series (regulated BFSI), 140-series (telemarketing), foreign number claiming to be Indian police | `services.ts` (`classifyNumber`) |
 | Works for someone not tech-savvy, scared, rushed | The parent does **nothing new**. Family sets it up once. Alerts are one plain sentence. Large text, WCAG AA | `page.tsx`, `docs/ACCESSIBILITY.md` |
 | Help in the moment | The AI is *on* the call; verdict is computed per turn in milliseconds without a model | `stageTracker.ts` |
@@ -65,6 +68,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 A LiveKit Agents worker that answers calls arriving on the Saathi number through a Vobiz SIP trunk.
 
+- Voice stack: **Sarvam** speech-to-text-translate (any Indian language → English), **Azure OpenAI gpt-4.1-mini** for the conversation, **ElevenLabs Flash v2.5** voice.
 - Greets: *"This is Saathi, an AI call assistant answering for Kamla ji. May I know your name, and what this call is about?"*
 - Sends every final caller sentence to `/api/check`; on the first **SCAM** verdict it says one closing line and hangs up.
 - Saved family numbers (`FAMILY_NUMBERS`) are never screened.

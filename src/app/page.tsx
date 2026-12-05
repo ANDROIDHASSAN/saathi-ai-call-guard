@@ -1,6 +1,8 @@
 import { CheckBox } from "@/components/CheckBox";
 import { CallFeed } from "@/components/CallFeed";
 import { HowItWorks } from "@/components/HowItWorks";
+import { LiveCall } from "@/components/LiveCall";
+import { NewNumber } from "@/components/NewNumber";
 import { SAFETY_FACTS } from "@/lib/scamRules";
 
 export default function Home() {
@@ -18,7 +20,9 @@ export default function Home() {
         </p>
       </header>
 
+      <LiveCall />
       <CallFeed />
+      <NewNumber />
       <CheckBox />
       <HowItWorks />
 

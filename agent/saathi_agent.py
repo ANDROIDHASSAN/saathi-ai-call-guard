@@ -20,9 +20,9 @@ from livekit.agents import (
     JobContext,
     UserInputTranscribedEvent,
     cli,
-    inference,
 )
 from livekit.agents.beta import EndCallTool
+from livekit.plugins import elevenlabs, openai, sarvam
 
 from screening import (
     FAMILY_MESSAGE,
@@ -47,6 +47,7 @@ API_BASE = os.environ.get("SAATHI_API_BASE", "https://saathi-ai-call-guard.verce
 AGENT_SECRET = os.environ.get("AGENT_SECRET", "")
 FAMILY = parse_family_numbers(os.environ.get("FAMILY_NUMBERS"))
 HTTP_TIMEOUT = aiohttp.ClientTimeout(total=4)
+STT_LANGUAGE = os.environ.get("SARVAM_STT_LANGUAGE", "unknown")
 
 END_CALL_HINT = (
     "Call this once you know who is calling and why, after telling them you will let Kamla ji know."
@@ -110,9 +111,16 @@ async def entrypoint(ctx: JobContext) -> None:
     http = aiohttp.ClientSession(timeout=HTTP_TIMEOUT)
 
     session: AgentSession[None] = AgentSession(
-        stt=inference.STT("deepgram/nova-3", language="multi"),
-        llm=inference.LLM("openai/gpt-4.1-mini"),
-        tts=inference.TTS("inworld/inworld-tts-1"),
+        # Sarvam translates any Indian language to English as it transcribes, so one English
+        # Scam Stage Tracker covers Hindi, Kannada, Tamil, Telugu, Marathi, Bengali and more.
+        stt=sarvam.STT(model="saaras:v3", mode="translate", language=STT_LANGUAGE),
+        llm=openai.LLM.with_azure(
+            model="gpt-4.1-mini",
+            azure_deployment=os.environ.get("AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini"),
+        ),
+        tts=elevenlabs.TTS(
+            model="eleven_flash_v2_5", voice_id=os.environ.get("ELEVEN_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
+        ),
     )
 
     async def hang_up(closing: str) -> None:
