@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from livekit.agents import AgentSession, TurnHandlingOptions, stt, vad
+from livekit.agents import AgentSession, TurnHandlingOptions, llm, stt, tts, vad
 from livekit.plugins import openai, sarvam
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
@@ -36,15 +36,51 @@ def build_stt(voice_activity: vad.VAD) -> stt.STT[Any]:
     return stt.FallbackAdapter([primary, backup], vad=voice_activity, attempt_timeout=5.0)
 
 
+def build_llm() -> llm.LLM[Any]:
+    """Azure gpt-4.1-mini first; Groq gpt-oss-20b (fastest) then Azure gpt-4.1 if it fails."""
+    chain: list[llm.LLM[Any]] = [
+        openai.LLM.with_azure(model="gpt-4.1-mini", azure_deployment="gpt-4.1-mini", temperature=0.3)
+    ]
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_key:
+        chain.append(
+            openai.LLM(
+                model="openai/gpt-oss-20b",
+                base_url="https://api.groq.com/openai/v1",
+                api_key=groq_key,
+                temperature=0.3,
+            )
+        )
+    chain.append(openai.LLM.with_azure(model="gpt-4.1", azure_deployment="gpt-4.1", temperature=0.3))
+    return llm.FallbackAdapter(chain, attempt_timeout=6.0)
+
+
+def build_tts() -> tts.TTS[Any]:
+    """Bigger text chunks so a sentence is never split mid-way; 16 kHz suits phone audio."""
+    primary = sarvam.TTS(
+        model="bulbul:v4-flash",
+        target_language_code="en-IN",
+        speaker=TTS_SPEAKER,
+        min_buffer_size=120,
+        max_chunk_length=250,
+        speech_sample_rate=16000,
+    )
+    backup = sarvam.TTS(
+        model="bulbul:v3",
+        target_language_code="en-IN",
+        speaker="priya",
+        min_buffer_size=120,
+        max_chunk_length=250,
+        speech_sample_rate=16000,
+    )
+    return tts.FallbackAdapter([primary, backup])
+
+
 def build_session(voice_activity: vad.VAD) -> AgentSession[None]:
     return AgentSession(
         stt=build_stt(voice_activity),
-        llm=openai.LLM.with_azure(
-            model="gpt-4.1-mini",
-            azure_deployment=os.environ.get("AZURE_OPENAI_DEPLOYMENT", "gpt-4.1-mini"),
-            temperature=0.3,
-        ),
-        tts=sarvam.TTS(model="bulbul:v4-flash", target_language_code="en-IN", speaker=TTS_SPEAKER),
+        llm=build_llm(),
+        tts=build_tts(),
         vad=voice_activity,
         turn_handling=TurnHandlingOptions(
             turn_detection=MultilingualModel(),
