@@ -66,7 +66,9 @@ export function analyzeTranscript(transcript: string, ctx: CallContext): Analysi
     }
   }
 
-  const criticalHits = CRITICAL_ASKS.filter((c) => containsPhrase(text, c.keyword));
+  // A postal "pin code" is not a PIN request; hide it before matching PIN asks.
+  const askText = text.replace(/\bpin ?codes?\b/g, "postcode");
+  const criticalHits = CRITICAL_ASKS.filter((c) => containsPhrase(askText, c.keyword));
   for (const hit of criticalHits) {
     matchedPhrases.push(hit.keyword);
     if (!reasons.includes(hit.explanation)) reasons.push(hit.explanation);

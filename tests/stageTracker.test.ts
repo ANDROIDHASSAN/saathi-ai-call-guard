@@ -88,6 +88,8 @@ describe("phrase matching", () => {
 
   it("does not treat a postal PIN code as a PIN request", () => {
     expect(analyzeTranscript("What is your area pin code for delivery?", stranger).verdict).toBe("genuine");
+    expect(analyzeTranscript("What is your pin code? I have a parcel.", stranger).verdict).toBe("genuine");
+    expect(analyzeTranscript("Share the PIN so we can verify the card.", stranger).verdict).toBe("scam");
   });
 
   it("normalises curly apostrophes and case", () => {
