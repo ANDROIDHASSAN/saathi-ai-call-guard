@@ -79,7 +79,7 @@ A LiveKit Agents worker that answers calls arriving on the Saathi number through
 cd agent && cp .env.example .env   # fill LiveKit + AGENT_SECRET
 uv sync && uv run pytest -q && uv run python saathi_agent.py dev
 ```
-Telephony: Vobiz DID → Vobiz inbound trunk → LiveKit SIP URI → LiveKit inbound trunk → dispatch rule to agent `saathi`.
+Telephony (live): Vobiz DID → Vobiz inbound trunk → LiveKit SIP URI → LiveKit inbound trunk → individual dispatch rule (room `call-<caller>-<random>`) → agent `saathi`. Call recording on the trunk is **off** by design: no raw audio is stored.
 
 ## Security · Accessibility · Ethics
 
