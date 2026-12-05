@@ -48,7 +48,7 @@ export const STAGE_RULES: readonly StageRule[] = [
   {
     stage: "payment",
     keywords: [
-      "transfer", "send money", "pay now", "upi", "verification account", "safe account",
+      "transfer", "send money", "money", "pay now", "upi", "verification account", "safe account",
       "security deposit", "refundable", "gift card", "crypto", "bitcoin", "fine amount",
       "processing fee", "settlement amount",
     ],

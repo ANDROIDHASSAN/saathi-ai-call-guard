@@ -30,6 +30,10 @@ describe("analyzeTranscript", () => {
     expect(analyzeTranscript("Please read me the OTP you just received", stranger).verdict).toBe("scam");
   });
 
+  it("blocks a 'relative' from an unknown number asking for money", () => {
+    expect(analyzeTranscript("Papa it's me papa, I am stuck, can you give me some money?", stranger).verdict).toBe("scam");
+  });
+
   it("blocks a request for a password", () => {
     expect(analyzeTranscript("I need your password to verify the account", stranger).verdict).toBe("scam");
   });
