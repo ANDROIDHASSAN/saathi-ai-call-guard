@@ -49,6 +49,14 @@ def test_verdict_escalates_once_and_never_downgrades() -> None:
     assert str(state.verdict) == "scam"
 
 
+def test_untranslated_backup_stt_never_clears_a_call() -> None:
+    state = CallState(caller_number="9812345678", from_family=False)
+    state.mark_untranslated()
+    state.apply_verdict("genuine")
+    assert state.verdict == "suspicious"
+    assert state.apply_verdict("scam") is True
+
+
 def test_unexpected_api_verdict_fails_safe() -> None:
     assert parse_verdict("scam") == "scam"
     assert parse_verdict("genuine") == "genuine"

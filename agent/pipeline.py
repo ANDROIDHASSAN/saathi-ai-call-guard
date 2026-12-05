@@ -11,6 +11,7 @@ Choices are measured, not guessed (see docs/AGENT.md):
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from typing import Any
 
 from livekit.agents import AgentSession, TurnHandlingOptions, llm, stt, tts, vad
@@ -63,9 +64,23 @@ def build_tts() -> tts.TTS[Any]:
     return tts.FallbackAdapter(chain)
 
 
-def build_session(voice_activity: vad.VAD) -> AgentSession[None]:
+def watch_translation(ears: stt.STT[Any], on_untranslated: Callable[[], None]) -> None:
+    """Backup STTs transcribe the caller's own language; the English rules must then fail safe."""
+    if not isinstance(ears, stt.FallbackAdapter):
+        return
+
+    def _changed(ev: stt.AvailabilityChangedEvent) -> None:
+        if not ev.available and isinstance(ev.stt, sarvam.STT):
+            on_untranslated()
+
+    ears.on("stt_availability_changed", _changed)
+
+
+def build_session(voice_activity: vad.VAD, on_untranslated: Callable[[], None]) -> AgentSession[None]:
+    ears = build_stt(voice_activity)
+    watch_translation(ears, on_untranslated)
     return AgentSession(
-        stt=build_stt(voice_activity),
+        stt=ears,
         llm=build_llm(),
         tts=build_tts(),
         vad=voice_activity,

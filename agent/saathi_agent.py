@@ -154,7 +154,7 @@ async def entrypoint(ctx: JobContext) -> None:
         tasks.add(task)
         task.add_done_callback(tasks.discard)
 
-    session = build_session(ctx.proc.userdata["vad"])
+    session = build_session(ctx.proc.userdata["vad"], state.mark_untranslated)
     telemetry.attach(session, log)
 
     async def hang_up(closing: str, reason: str) -> None:

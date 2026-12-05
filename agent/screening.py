@@ -126,6 +126,11 @@ class CallState:
     verdict: Verdict = "genuine"
     ended: bool = False
     claimed_identity: str = ""
+    untranslated: bool = False
+
+    def mark_untranslated(self) -> None:
+        """A backup STT (no English translation) took over: the English rules can no longer clear the call."""
+        self.untranslated = True
 
     def add_turn(self, text: str) -> None:
         cleaned = text.strip()
@@ -138,6 +143,8 @@ class CallState:
 
     def apply_verdict(self, verdict: Verdict) -> bool:
         """Records a verdict; returns True only the first time the call becomes a scam."""
+        if self.untranslated and verdict == "genuine":
+            verdict = "suspicious"
         escalated = verdict == "scam" and self.verdict != "scam"
         if verdict == "scam" or (verdict == "suspicious" and self.verdict == "genuine"):
             self.verdict = verdict
