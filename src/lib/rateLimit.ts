@@ -37,17 +37,19 @@ function count(table: Counters, key: string, limit: number, now: number, windowM
  */
 const dialHits: Counters = new Map();
 
-/** Per-client limit (IP, phone number). Bounded memory: the oldest client keys go first. */
+/** Per-client limit for cheap endpoints. Bounded memory: the oldest client keys go first. */
 export function allow(key: string, limit = 30, now = Date.now(), windowMs = WINDOW_MS): boolean {
-  if (key.startsWith("dial")) {
-    if (dialHits.size >= MAX_KEYS) {
-      for (const [k, e] of dialHits) if (now - e.start >= e.windowMs) dialHits.delete(k);
-      if (dialHits.size >= MAX_KEYS && !dialHits.has(key)) return false;
-    }
-    return count(dialHits, key, limit, now, windowMs);
-  }
   if (hits.size >= MAX_KEYS) prune(now);
   return count(hits, key, limit, now, windowMs);
+}
+
+/** Per-IP / per-number limit for phone dial-outs; only the dial route calls this. */
+export function allowDial(key: string, limit: number, now = Date.now(), windowMs = WINDOW_MS): boolean {
+  if (dialHits.size >= MAX_KEYS) {
+    for (const [k, e] of dialHits) if (now - e.start >= e.windowMs) dialHits.delete(k);
+    if (dialHits.size >= MAX_KEYS && !dialHits.has(key)) return false;
+  }
+  return count(dialHits, key, limit, now, windowMs);
 }
 
 /** Site-wide cap (a fixed, small set of keys such as "dial:all"); never evicted. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addCall, findIndicator, sanitiseIndicators } from "@/lib/callStore";
 import { analyzeTranscript } from "@/lib/stageTracker";
-import { allow, allowGlobal, clientKey } from "@/lib/rateLimit";
+import { allow, allowDial, allowGlobal, clientKey } from "@/lib/rateLimit";
 import { CallReport, CheckRequest, DialRequest } from "@/lib/schemas";
 
 describe("stored indicators", () => {
@@ -39,9 +39,9 @@ describe("rate limiting", () => {
 
   it("honours a longer window for phone dial-outs", () => {
     const t = 2_000_000;
-    expect(allow("dial-to:+919876543210", 1, t, 600_000)).toBe(true);
-    expect(allow("dial-to:+919876543210", 1, t + 61_000, 600_000)).toBe(false);
-    expect(allow("dial-to:+919876543210", 1, t + 601_000, 600_000)).toBe(true);
+    expect(allowDial("dial-to:+919876543210", 1, t, 600_000)).toBe(true);
+    expect(allowDial("dial-to:+919876543210", 1, t + 61_000, 600_000)).toBe(false);
+    expect(allowDial("dial-to:+919876543210", 1, t + 601_000, 600_000)).toBe(true);
   });
 
   it("a flood of unique clients cannot reset the site-wide cap or lock out new clients", () => {
@@ -54,9 +54,9 @@ describe("rate limiting", () => {
 
   it("a flood on cheap endpoints cannot evict a per-number dial limit", () => {
     const t = 4_000_000;
-    expect(allow("dial-to:+919811122233", 1, t, 600_000)).toBe(true);
+    expect(allowDial("dial-to:+919811122233", 1, t, 600_000)).toBe(true);
     for (let i = 0; i < 6_000; i += 1) allow(`check-${i}`, 30, t, 60_000);
-    expect(allow("dial-to:+919811122233", 1, t + 1, 600_000)).toBe(false);
+    expect(allowDial("dial-to:+919811122233", 1, t + 1, 600_000)).toBe(false);
   });
 
   it("ignores the spoofable left-most X-Forwarded-For hop", () => {

@@ -1,7 +1,7 @@
 /** "Call my phone" API: the Saathi agent dials a consenting visitor, behind per-IP, per-number and site-wide caps. */
 import { NextResponse } from "next/server";
 import { AgentDispatchClient, RoomServiceClient } from "livekit-server-sdk";
-import { allow, allowGlobal, clientKey } from "@/lib/rateLimit";
+import { allowDial, allowGlobal, clientKey } from "@/lib/rateLimit";
 import { DialRequest } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Phone calls are not configured. Try the live call in the browser." }, { status: 503 });
   }
 
-  if (!allow(`dial:${clientKey(req.headers)}`, 2, Date.now(), TEN_MINUTES) || !allow(`dial-to:${phone}`, 1, Date.now(), TEN_MINUTES)) {
+  if (!allowDial(`dial:${clientKey(req.headers)}`, 2, Date.now(), TEN_MINUTES) || !allowDial(`dial-to:${phone}`, 1, Date.now(), TEN_MINUTES)) {
     return NextResponse.json({ error: "A call was just placed. Please wait 10 minutes before the next one." }, { status: 429 });
   }
   if (!allowGlobal("dial:all", 30, Date.now(), HOUR)) {
