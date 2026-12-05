@@ -34,6 +34,15 @@ describe("analyzeTranscript", () => {
     expect(analyzeTranscript("Papa it's me papa, I am stuck, can you give me some money?", stranger).verdict).toBe("scam");
   });
 
+  it("blocks the cloned-son pretext: new number plus a money ask", () => {
+    const text = "I want some money from my mom. My phone is switched off, that's why I'm calling from this number.";
+    expect(analyzeTranscript(text, stranger).verdict).toBe("scam");
+  });
+
+  it("does not flag a saved family number that mentions mom", () => {
+    expect(analyzeTranscript("Tell my mom I will reach by 8", family).verdict).toBe("genuine");
+  });
+
   it("blocks a request for a password", () => {
     expect(analyzeTranscript("I need your password to verify the account", stranger).verdict).toBe("scam");
   });

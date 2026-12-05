@@ -27,7 +27,12 @@ export interface Analysis {
   readonly number: NumberInfo | null;
 }
 
-const FAMILY_CLAIMS = ["your son", "your grandson", "your daughter", "it's me papa", "it is me papa", "mummy it's me"];
+const FAMILY_CLAIMS = [
+  "your son", "your grandson", "your daughter", "it's me papa", "it is me papa", "mummy it's me",
+  "my mom", "my mother", "my dad", "my father", "my mummy", "my papa",
+  // The cloned-voice pretext for calling from a stranger's number.
+  "new number", "phone is switched off", "my phone is off", "lost my phone", "calling from this number",
+];
 
 export function normalise(text: string): string {
   return text
