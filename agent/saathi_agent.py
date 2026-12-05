@@ -35,9 +35,9 @@ from screening import (
     build_report,
     guess_identity,
     is_family,
-    normalise_number,
     parse_family_numbers,
     parse_verdict,
+    to_e164,
 )
 
 load_dotenv()
@@ -105,7 +105,7 @@ async def report_call(http: aiohttp.ClientSession, state: CallState) -> None:
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     participant = await ctx.wait_for_participant()
-    caller = normalise_number(participant.attributes.get("sip.phoneNumber"))
+    caller = to_e164(participant.attributes.get("sip.phoneNumber"))
     state = CallState(caller_number=caller, from_family=is_family(caller, FAMILY))
     http = aiohttp.ClientSession(timeout=HTTP_TIMEOUT)
 

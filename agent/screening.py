@@ -72,23 +72,39 @@ _IDENTITY_LABELS = (
 )
 
 
-def normalise_number(raw: str | None) -> str:
-    """Returns the last 10 digits of an Indian number, or '' when unusable."""
+def to_e164(raw: str | None) -> str:
+    """Normalises a caller ID to E.164, keeping its real country code.
+
+    Only an explicit +91, a 12-digit 91-prefixed number, a 0-prefixed 11-digit number or a bare
+    10-digit number is treated as Indian. Any other +country code stays foreign, so a foreign number
+    can never collide with an Indian family number. Returns '' when unusable.
+    """
     if not raw:
         return ""
-    digits = _DIGITS.sub("", raw)
-    return digits[-10:] if len(digits) >= 10 else ""
+    stripped = raw.strip()
+    digits = _DIGITS.sub("", stripped)
+    if stripped.startswith("+"):
+        return f"+{digits}" if 8 <= len(digits) <= 15 else ""
+    if len(digits) == 12 and digits.startswith("91"):
+        return f"+{digits}"
+    if len(digits) == 11 and digits.startswith("0"):
+        return f"+91{digits[1:]}"
+    if len(digits) == 10:
+        return f"+91{digits}"
+    return ""
 
 
 def parse_family_numbers(raw: str | None) -> frozenset[str]:
-    """Parses the comma-separated FAMILY_NUMBERS setting into normalised numbers."""
+    """Parses the comma-separated FAMILY_NUMBERS setting into E.164 numbers."""
     if not raw:
         return frozenset()
-    return frozenset(n for n in (normalise_number(p) for p in raw.split(",")) if n)
+    return frozenset(n for n in (to_e164(p) for p in raw.split(",")) if n)
 
 
 def is_family(caller: str | None, family: frozenset[str]) -> bool:
-    number = normalise_number(caller)
+    """Exact E.164 match only. Caller ID can be spoofed, so a family match only ever triggers a
+    harmless "she will call you back" message — never a transfer, payment or data disclosure."""
+    number = to_e164(caller)
     return bool(number) and number in family
 
 
@@ -131,7 +147,7 @@ def parse_verdict(value: object) -> Verdict:
 def build_report(state: CallState, claimed_identity: str) -> dict[str, object]:
     """Body for POST /api/calls. The server re-computes the verdict from the transcript."""
     return {
-        "callerNumber": "+91" + state.caller_number if len(state.caller_number) == 10 else "0000000000",
+        "callerNumber": state.caller_number or "0000000000",
         "claimedIdentity": (claimed_identity or "Unknown caller")[:120],
         "transcript": state.transcript[:20000] or "(caller said nothing)",
         "fromFamilyNumber": state.from_family,

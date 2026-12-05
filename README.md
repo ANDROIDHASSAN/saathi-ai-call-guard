@@ -89,7 +89,7 @@ Telephony: Vobiz DID → Vobiz inbound trunk → LiveKit SIP URI → LiveKit inb
 npm run verify                       # web: lint + typecheck + unit tests + production build
 cd agent && uv run pytest -q         # agent: screening logic (ruff + mypy --strict also run in CI)
 ```
-41 web unit tests and 9 agent tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
+41 web unit tests and 11 agent tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
 classes, extractors and false-positive guards (e.g. a postal *pin code* is not a *PIN* request).
 See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 

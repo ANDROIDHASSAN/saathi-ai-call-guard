@@ -4,25 +4,38 @@ from screening import (
     build_report,
     guess_identity,
     is_family,
-    normalise_number,
     parse_family_numbers,
     parse_verdict,
+    to_e164,
 )
 
 
-def test_normalise_number_handles_indian_formats() -> None:
-    assert normalise_number("+91 98765 43210") == "9876543210"
-    assert normalise_number("09876543210") == "9876543210"
-    assert normalise_number("12345") == ""
-    assert normalise_number(None) == ""
+def test_to_e164_handles_indian_formats() -> None:
+    assert to_e164("+91 98765 43210") == "+919876543210"
+    assert to_e164("919876543210") == "+919876543210"
+    assert to_e164("09876543210") == "+919876543210"
+    assert to_e164("9876543210") == "+919876543210"
+    assert to_e164("12345") == ""
+    assert to_e164(None) == ""
+
+
+def test_foreign_number_keeps_its_country_code() -> None:
+    assert to_e164("+1 98765 43210") == "+19876543210"
+    assert to_e164("+855 12 345 6789") == "+855123456789"
 
 
 def test_family_is_matched_by_number_only() -> None:
     family = parse_family_numbers("+919876543210, 9123456789, junk")
-    assert family == frozenset({"9876543210", "9123456789"})
+    assert family == frozenset({"+919876543210", "+919123456789"})
     assert is_family("+91-98765-43210", family)
     assert not is_family("+919999999999", family)
     assert not is_family(None, family)
+
+
+def test_foreign_number_never_matches_an_indian_family_number() -> None:
+    family = parse_family_numbers("9876543210")
+    assert not is_family("+1 9876543210", family)
+    assert not is_family("+449876543210", family)
 
 
 def test_verdict_escalates_once_and_never_downgrades() -> None:
@@ -51,7 +64,7 @@ def test_transcript_ignores_blank_turns() -> None:
 
 
 def test_report_matches_the_api_schema() -> None:
-    state = CallState(caller_number="9812345678", from_family=False)
+    state = CallState(caller_number="+919812345678", from_family=False)
     state.add_turn("This is customs, pay the fine")
     body = build_report(state, guess_identity(state.transcript))
     assert body["callerNumber"] == "+919812345678"
