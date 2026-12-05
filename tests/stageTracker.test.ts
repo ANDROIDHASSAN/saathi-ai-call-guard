@@ -90,6 +90,9 @@ describe("phrase matching", () => {
     expect(analyzeTranscript("What is your area pin code for delivery?", stranger).verdict).toBe("genuine");
     expect(analyzeTranscript("What is your pin code? I have a parcel.", stranger).verdict).toBe("genuine");
     expect(analyzeTranscript("Share the PIN so we can verify the card.", stranger).verdict).toBe("scam");
+    expect(analyzeTranscript("Tell me your ATM pin code to unblock the account.", stranger).verdict).toBe("scam");
+    expect(analyzeTranscript("Read out your UPI pin code now.", stranger).verdict).toBe("scam");
+    expect(analyzeTranscript("What is your debit card pin code?", stranger).verdict).toBe("scam");
   });
 
   it("normalises curly apostrophes and case", () => {

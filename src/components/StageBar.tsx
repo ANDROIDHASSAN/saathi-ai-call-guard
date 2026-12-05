@@ -7,21 +7,19 @@ const LABELS: Record<Stage, string> = {
   payment: "Payment",
 };
 
-/** Visualises how far the scam script got: Authority → Fear → Isolation → Payment. */
+/** How far the scam script got: Authority → Fear → Isolation → Payment. */
 export function StageBar({ reached }: { readonly reached: readonly Stage[] }) {
   return (
-    <ol className="flex flex-wrap gap-2" aria-label="Scam stages reached">
-      {STAGE_ORDER.map((stage, i) => {
+    <ol className="grid grid-cols-4 gap-1.5" aria-label="Scam stages reached">
+      {STAGE_ORDER.map((stage) => {
         const hit = reached.includes(stage);
         return (
-          <li
-            key={stage}
-            className={`rounded-md border-2 px-3 py-1 text-base font-semibold ${
-              hit ? "border-red-700 bg-red-50 text-red-800" : "border-slate-300 text-slate-600"
-            }`}
-          >
-            <span className="sr-only">{hit ? "Reached: " : "Not reached: "}</span>
-            {i + 1}. {LABELS[stage]}
+          <li key={stage} className="flex flex-col gap-1.5">
+            <span aria-hidden="true" className={`h-1.5 rounded-full ${hit ? "bg-red-600" : "bg-stone-200"}`} />
+            <span className={`text-[13px] ${hit ? "font-medium text-red-800" : "text-muted"}`}>
+              <span className="sr-only">{hit ? "Reached: " : "Not reached: "}</span>
+              {LABELS[stage]}
+            </span>
           </li>
         );
       })}

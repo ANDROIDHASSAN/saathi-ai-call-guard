@@ -65,6 +65,7 @@ export const CRITICAL_ASKS: readonly { keyword: string; explanation: string }[] 
   { keyword: "your pin", explanation: "Nobody genuine ever asks for a UPI or ATM PIN." },
   { keyword: "the pin", explanation: "Nobody genuine ever asks for a UPI or ATM PIN." },
   { keyword: "pin number", explanation: "Nobody genuine ever asks for a UPI or ATM PIN." },
+  { keyword: "card pin", explanation: "Nobody genuine ever asks for a UPI or ATM PIN." },
   { keyword: "cvv", explanation: "Nobody genuine ever asks for a card CVV." },
   { keyword: "password", explanation: "No bank, police or company ever asks for a password on a call." },
   { keyword: "net banking", explanation: "No bank ever asks for net-banking details on a call." },

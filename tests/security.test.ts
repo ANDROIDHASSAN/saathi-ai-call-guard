@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addCall, findIndicator, sanitiseIndicators } from "@/lib/callStore";
 import { analyzeTranscript } from "@/lib/stageTracker";
 import { allow, clientKey } from "@/lib/rateLimit";
-import { CallReport, CheckRequest } from "@/lib/schemas";
+import { CallReport, CheckRequest, DialRequest } from "@/lib/schemas";
 
 describe("stored indicators", () => {
   it("keeps UPI IDs readable but masks phones and account numbers", () => {
@@ -37,6 +37,13 @@ describe("rate limiting", () => {
     expect(allow("ip-a", 3, t + 61_000)).toBe(true);
   });
 
+  it("honours a longer window for phone dial-outs", () => {
+    const t = 2_000_000;
+    expect(allow("dial-to:+919876543210", 1, t, 600_000)).toBe(true);
+    expect(allow("dial-to:+919876543210", 1, t + 61_000, 600_000)).toBe(false);
+    expect(allow("dial-to:+919876543210", 1, t + 601_000, 600_000)).toBe(true);
+  });
+
   it("ignores the spoofable left-most X-Forwarded-For hop", () => {
     expect(clientKey(new Headers({ "x-forwarded-for": "6.6.6.6, 10.0.0.1" }))).toBe("10.0.0.1");
     expect(clientKey(new Headers({ "x-real-ip": "1.2.3.4", "x-forwarded-for": "6.6.6.6" }))).toBe("1.2.3.4");
@@ -51,5 +58,16 @@ describe("input validation", () => {
 
   it("rejects call reports with a malformed caller number", () => {
     expect(CallReport.safeParse({ callerNumber: "abc", transcript: "hi" }).success).toBe(false);
+  });
+
+  it("normalises Indian mobiles for dial-out and rejects everything else", () => {
+    const dial = (phone: string, consent: unknown = true) => DialRequest.safeParse({ phone, consent });
+    for (const raw of ["9876543210", "+91 98765 43210", "+91-98765-43210", "919876543210", "09876543210"]) {
+      expect(dial(raw).data?.phone).toBe("+919876543210");
+    }
+    for (const raw of ["5876543210", "+1 415 555 0100", "98765", "1800123456", "+9198765432101"]) {
+      expect(dial(raw).success).toBe(false);
+    }
+    expect(dial("9876543210", false).success).toBe(false);
   });
 });

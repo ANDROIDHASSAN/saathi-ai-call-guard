@@ -2,10 +2,26 @@
 
 > **Fraud Shield: Fighting AI-Powered Scams** · PromptWars x Quad Bengaluru · 5 December 2026
 
+![CI](https://github.com/ANDROIDHASSAN/saathi-ai-call-guard/actions/workflows/ci.yml/badge.svg)
+
+🔗 **Live demo:** https://saathi-ai-call-guard.vercel.app · zero keys needed for the judge quickstart
+
 Saathi is an AI call guard for elderly parents. It **answers unknown calls before the parent does**, using
 ordinary carrier call forwarding, so it works on **any phone, even a basic keypad phone, with no app**.
 Family numbers always ring through. Fake police, "digital arrest", fake bank/courier and cloned-voice calls are
 stopped **before a single word reaches the parent** — and the scammer's UPI ID is captured so nobody else pays it.
+
+## How we address the evaluation areas
+
+| Area | What we did |
+|---|---|
+| **Problem alignment** | Built for the brief's persona (not tech-savvy, scared, rushed) at the **Approach** stage: the scam call reaches an AI, not the parent. Works on keypad phones via carrier call forwarding, no app. |
+| **Code quality** | Strict TypeScript, no `any`, no lint suppressions; small single-purpose modules (`src/lib/stageTracker.ts`, `extractors.ts`, `schemas.ts`, `rateLimit.ts`); no file over 200 lines; agent passes `ruff` and `mypy --strict`. |
+| **Security** | Zod validation on every API input, timing-safe Bearer secret for agent reports, per-IP rate limiting, CSP / HSTS / X-Frame-Options DENY / nosniff / Permissions-Policy, caller numbers masked at write time, no raw audio on the server. |
+| **Efficiency** | Deterministic stage tracker and extractors decide first (no model call needed for the verdict); ~103 kB shared first-load JS; LLM only drives the conversation, never the safety decision. |
+| **Testing** | 52 web unit tests (Vitest) + 12 agent tests (pytest); a labelled benchmark of 30 real-world call scripts (18 scams, 12 genuine) requires **100% scam recall and zero genuine calls blocked** (`tests/benchmark.test.ts`); `npm run verify` = lint + typecheck + tests + production build; GitHub Actions CI on every push. |
+| **Deployment** | `Dockerfile` for **Google Cloud Run** (non-root user, listens on `$PORT`); live on Vercel. |
+| **Accessibility** | 18px+ type, high contrast, skip link, `aria-live` verdicts, reduced-motion support, keyboard navigable, read-aloud; the parent needs no screen at all. |
 
 ---
 
@@ -83,7 +99,7 @@ Telephony (live): Vobiz DID → Vobiz inbound trunk → LiveKit SIP URI → Live
 
 ## Security · Accessibility · Ethics
 
-- Zod on every input, Bearer secret with timing-safe compare for agent reports, rate limiting, CSP/HSTS/X-Frame-Options/nosniff/Permissions-Policy, caller numbers masked at write time, no raw audio stored. [docs/SECURITY.md](docs/SECURITY.md)
+- Zod on every input, Bearer secret with timing-safe compare for agent reports, rate limiting, CSP/HSTS/X-Frame-Options/nosniff/Permissions-Policy, caller numbers masked at write time, no raw audio on the server (browser test-call recordings stay on the device). [docs/SECURITY.md](docs/SECURITY.md)
 - Large type (18px+), high contrast, skip link, `aria-live` results, reduced motion. [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)
 - Saathi always says it is an AI assistant, never threatens, never pays, never shares data. [docs/ETHICS.md](docs/ETHICS.md)
 
@@ -93,7 +109,7 @@ Telephony (live): Vobiz DID → Vobiz inbound trunk → LiveKit SIP URI → Live
 npm run verify                       # web: lint + typecheck + unit tests + production build
 cd agent && uv run pytest -q         # agent: screening logic (ruff + mypy --strict also run in CI)
 ```
-41 web unit tests and 11 agent tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
+52 web unit tests (including the 30-case benchmark) and 12 agent tests cover every stage rule, critical asks, cloned-relative claims, service conventions, caller-number
 classes, extractors and false-positive guards (e.g. a postal *pin code* is not a *PIN* request).
 See [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 

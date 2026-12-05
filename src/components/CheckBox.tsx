@@ -48,41 +48,37 @@ export function CheckBox() {
   }
 
   return (
-    <section aria-labelledby="check-title" className="rounded-2xl border-2 border-slate-300 bg-white p-6">
-      <h2 id="check-title" className="text-2xl font-bold">Check before you pay</h2>
-      <p className="mt-1 text-lg text-slate-700">
-        Someone asking you to pay? Paste their UPI ID, phone number or message.
-      </p>
-      <form onSubmit={check} className="mt-4 flex flex-col gap-3">
-        <label htmlFor="check-text" className="text-lg font-semibold">UPI ID, number or message</label>
+    <section aria-label="Check a UPI ID, number or message" className="rounded-3xl bg-paper p-6 sm:p-8">
+      <form onSubmit={check} className="flex flex-col gap-3">
+        <label htmlFor="check-text" className="text-lg font-medium">UPI ID, number or message</label>
         <textarea
           id="check-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}
-          className="rounded-lg border-2 border-slate-400 p-3 text-lg focus:outline-none focus:ring-4 focus:ring-blue-400"
+          className="rounded-2xl border border-stone-300 bg-white p-4 text-lg focus:outline-none focus:ring-4 focus:ring-stone-300"
           placeholder="e.g. rbi.verify@okaxis"
         />
         <button
           type="submit"
           disabled={busy || text.trim().length < 3}
-          className="min-h-12 rounded-lg bg-blue-800 px-6 text-xl font-bold text-white disabled:opacity-50"
+          className="min-h-12 self-start rounded-full bg-ink px-7 text-lg font-medium text-white hover:bg-stone-800 disabled:opacity-40"
         >
           {busy ? "Checking…" : "Check now"}
         </button>
       </form>
-      {error && <p role="alert" className="mt-4 text-lg font-semibold text-red-800">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-[16px] font-medium text-red-800">{error}</p>}
       {result && (
-        <div className="mt-5 flex flex-col gap-3" aria-live="polite">
+        <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-white p-6" aria-live="polite">
           <VerdictBadge verdict={result.verdict} />
           {result.knownScams.map((k) => (
-            <p key={k.value} className="text-lg font-semibold text-red-800">
+            <p key={k.value} className="text-[16px] font-medium text-red-800">
               {k.value} was given by a scammer posing as &ldquo;{k.claimedIdentity}&rdquo; on a call Saathi blocked.
             </p>
           ))}
-          <p className="text-xl font-bold">{NEXT_STEP[result.verdict]}</p>
+          <p className="text-xl font-medium tracking-tight">{NEXT_STEP[result.verdict]}</p>
           <StageBar reached={result.analysis.stagesReached} />
-          <ul className="list-disc pl-6 text-lg">
+          <ul className="list-disc pl-5 text-[16px] text-stone-700">
             {result.analysis.reasons.map((r) => <li key={r}>{r}</li>)}
           </ul>
         </div>

@@ -4,11 +4,11 @@
  */
 const WINDOW_MS = 60_000;
 const MAX_KEYS = 5_000;
-const hits = new Map<string, { count: number; start: number }>();
+const hits = new Map<string, { count: number; start: number; windowMs: number }>();
 
 function prune(now: number): void {
   for (const [key, entry] of hits) {
-    if (now - entry.start >= WINDOW_MS) hits.delete(key);
+    if (now - entry.start >= entry.windowMs) hits.delete(key);
   }
   // Still full after pruning (flood of unique keys): evict the oldest keys (Map keeps insertion order).
   for (const key of hits.keys()) {
@@ -17,11 +17,11 @@ function prune(now: number): void {
   }
 }
 
-export function allow(key: string, limit = 30, now = Date.now()): boolean {
+export function allow(key: string, limit = 30, now = Date.now(), windowMs = WINDOW_MS): boolean {
   if (hits.size >= MAX_KEYS) prune(now);
   const entry = hits.get(key);
-  if (!entry || now - entry.start >= WINDOW_MS) {
-    hits.set(key, { count: 1, start: now });
+  if (!entry || now - entry.start >= entry.windowMs) {
+    hits.set(key, { count: 1, start: now, windowMs });
     return true;
   }
   entry.count += 1;

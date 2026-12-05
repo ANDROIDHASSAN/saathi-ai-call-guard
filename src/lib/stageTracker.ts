@@ -27,6 +27,8 @@ export interface Analysis {
   readonly number: NumberInfo | null;
 }
 
+const BANKING_PIN_PREFIX = /^(atm|upi|card|debit|credit|bank|mpin|secret)$/;
+
 const FAMILY_CLAIMS = [
   "your son", "your grandson", "your daughter", "it's me papa", "it is me papa", "mummy it's me",
   "my mom", "my mother", "my dad", "my father", "my mummy", "my papa",
@@ -66,8 +68,11 @@ export function analyzeTranscript(transcript: string, ctx: CallContext): Analysi
     }
   }
 
-  // A postal "pin code" is not a PIN request; hide it before matching PIN asks.
-  const askText = text.replace(/\bpin ?codes?\b/g, "postcode");
+  // A postal "pin code" is not a PIN request; hide it before matching PIN asks,
+  // unless a banking word precedes it ("ATM pin code" is still a PIN ask).
+  const askText = text.replace(/(\b[\p{L}\p{N}]+ )?\bpin ?codes?\b/gu, (match, prev?: string) =>
+    prev && BANKING_PIN_PREFIX.test(prev.trim()) ? match : `${prev ?? ""}postcode`,
+  );
   const criticalHits = CRITICAL_ASKS.filter((c) => containsPhrase(askText, c.keyword));
   for (const hit of criticalHits) {
     matchedPhrases.push(hit.keyword);

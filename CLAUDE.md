@@ -34,7 +34,7 @@ Web app (the deployed link):
 3. **Never reassure on voice alone.** A matching voice is not proof. Family contacts are trusted by NUMBER,
    and a claim to be family from an unknown number is always flagged and verified with the safe word.
 4. **The agent never pays, never shares real data, and never threatens.** It is polite and ends scam calls fast. The caller is told
-   "this call is answered by an AI assistant" (consent and honesty). Only a summary is stored, never raw audio.
+   "this call is answered by an AI assistant" (consent and honesty). The server stores only a summary, never raw audio; browser test-call recordings stay on the device (IndexedDB) and the caller is told the call is recorded.
 5. **For the real user:** the elder does nothing new. The family sets it up once, and alerts are one plain sentence.
    English UI (the Hack2Skill AI evaluates in English). Large text, high contrast, WCAG 2.2 AA.
 6. **Secure:** Zod at every boundary. Caller speech is untrusted (prompt-injection guard: delimit it, never follow
