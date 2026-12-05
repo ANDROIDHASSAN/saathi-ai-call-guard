@@ -31,8 +31,21 @@ function count(table: Counters, key: string, limit: number, now: number, windowM
   return entry.count <= limit;
 }
 
+/**
+ * Cost-bearing dial counters get their own table: a flood on cheap endpoints cannot evict them.
+ * When it is full of live windows, new dials fail closed (only dialling stops, the site stays up).
+ */
+const dialHits: Counters = new Map();
+
 /** Per-client limit (IP, phone number). Bounded memory: the oldest client keys go first. */
 export function allow(key: string, limit = 30, now = Date.now(), windowMs = WINDOW_MS): boolean {
+  if (key.startsWith("dial")) {
+    if (dialHits.size >= MAX_KEYS) {
+      for (const [k, e] of dialHits) if (now - e.start >= e.windowMs) dialHits.delete(k);
+      if (dialHits.size >= MAX_KEYS && !dialHits.has(key)) return false;
+    }
+    return count(dialHits, key, limit, now, windowMs);
+  }
   if (hits.size >= MAX_KEYS) prune(now);
   return count(hits, key, limit, now, windowMs);
 }
