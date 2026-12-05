@@ -68,7 +68,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 A LiveKit Agents worker that answers calls arriving on the Saathi number through a Vobiz SIP trunk.
 
-- Voice stack: **Sarvam** speech-to-text-translate (any Indian language → English), **Azure OpenAI gpt-4.1-mini** for the conversation, **ElevenLabs Flash v2.5** voice.
+- Voice stack: **Sarvam** speech-to-text-translate (any Indian language → English), **Azure OpenAI gpt-4.1** for the conversation, **Sarvam bulbul** voice; **ElevenLabs** (Scribe + Flash v2.5) as backup ears and voice.
 - Greets: *"This is Saathi, an AI call assistant answering for Kamla ji. May I know your name, and what this call is about?"*
 - Sends every final caller sentence to `/api/check`; on the first **SCAM** verdict it says one closing line and hangs up.
 - Saved family numbers (`FAMILY_NUMBERS`) are never screened.

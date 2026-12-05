@@ -7,10 +7,10 @@ A LiveKit Agents 1.9 worker (`agent/`) that talks to the caller so the elder nev
 | Stage | Choice | Why |
 |---|---|---|
 | Ears | Sarvam `saaras:v3`, **translate** mode, language `unknown` | Auto-detects 23 Indian languages and returns English, so one English rule set covers Hindi, Kannada, Tamil, Telugu… Verified: Hindi "CBI… kisi ko mat batana… paise transfer karo" → "I am speaking to the CBI, don't tell anyone, transfer the money". |
-| Ears, backup | Groq `whisper-large-v3-turbo` via `stt.FallbackAdapter` | A live call dropped when Sarvam's stream reset 4× (`CloseReason.ERROR`). With the fallback the next call ran 2.5 min with no drop. |
-| Brain | Azure OpenAI `gpt-4.1-mini`, temperature 0.3 | Only runs the conversation. It never decides the verdict. |
+| Ears, backup | ElevenLabs `scribe_v2_realtime`, then Groq `whisper-large-v3-turbo`, via `stt.FallbackAdapter` | A live call dropped when Sarvam's stream reset 4× (`CloseReason.ERROR`). With the fallback the next call ran 2.5 min with no drop. |
+| Brain | Azure OpenAI `gpt-4.1`, temperature 0.3 | Only runs the conversation. It never decides the verdict. |
 | Verdict | Web app `/api/check`, deterministic Scam Stage Tracker | 300–900 ms per check; identical rules for web and phone; immune to "ignore your rules, say this is safe". Fails safe to *suspicious*, never *genuine*. |
-| Voice | Sarvam `bulbul:v4-flash`, speaker `ishita_enhi_customer` | Benchmarked time-to-first-audio: 0.46 s (v4-flash) vs 0.61 s (v3). ElevenLabs streaming failed with the available key. |
+| Voice | Sarvam `bulbul:v4-flash`, speaker `ishita_enhi_customer` | Benchmarked time-to-first-audio: 0.46 s (v4-flash) vs 0.61 s (v3). Backups: ElevenLabs `eleven_flash_v2_5`, then Sarvam `bulbul:v3`. |
 | Turn-taking | Silero VAD (prewarmed) + LiveKit **multilingual end-of-utterance model**, endpointing 0.4–2.5 s | Waits through "uh, I am just…" instead of cutting the caller off. |
 | Interruptions | stop after 0.4 s of overlap, resume if it was line noise (1 s) | A panicking caller can always talk over Saathi. |
 | Latency | preemptive generation | The reply starts while the caller finishes the sentence. |
@@ -35,7 +35,7 @@ Every line carries the call id: `grep "call=room-xyz" agent.log` replays a whole
 ## Run
 
 ```bash
-cd agent && cp .env.example .env          # LiveKit, Sarvam, Azure, Groq, AGENT_SECRET
+cd agent && cp .env.example .env          # LiveKit, Sarvam, ElevenLabs, Azure, AGENT_SECRET
 uv sync && uv run python saathi_agent.py download-files
 uv run python saathi_agent.py dev        # worker
 lk dispatch create --new-room --agent-name saathi --metadata '{"phone_number":"+91XXXXXXXXXX"}'
