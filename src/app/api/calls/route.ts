@@ -9,7 +9,7 @@ import { allow, clientKey } from "@/lib/rateLimit";
 export const dynamic = "force-dynamic";
 
 function authorised(req: Request): boolean {
-  const secret = process.env.AGENT_SECRET;
+  const secret = process.env.AGENT_SECRET?.trim();
   const given = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
   if (!secret || given.length !== secret.length) return false;
   return timingSafeEqual(Buffer.from(given), Buffer.from(secret));
