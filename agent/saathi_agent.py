@@ -105,8 +105,10 @@ async def report_call(http: aiohttp.ClientSession, state: CallState) -> None:
 @server.rtc_session(agent_name="saathi")
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
-    participant = await ctx.wait_for_participant()
-    caller = to_e164(participant.attributes.get("sip.phoneNumber"))
+    caller = ""
+    if not ctx.is_fake_job():  # console mode has no SIP caller to wait for
+        participant = await ctx.wait_for_participant()
+        caller = to_e164(participant.attributes.get("sip.phoneNumber"))
     state = CallState(caller_number=caller, from_family=is_family(caller, FAMILY))
     http = aiohttp.ClientSession(timeout=HTTP_TIMEOUT)
 
