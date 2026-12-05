@@ -52,6 +52,7 @@ def test_verdict_escalates_once_and_never_downgrades() -> None:
 def test_untranslated_backup_stt_never_clears_a_call() -> None:
     state = CallState(caller_number="9812345678", from_family=False)
     state.mark_untranslated()
+    assert state.verdict == "suspicious"  # raised at once, even if no turn follows
     state.apply_verdict("genuine")
     assert state.verdict == "suspicious"
     assert state.apply_verdict("scam") is True

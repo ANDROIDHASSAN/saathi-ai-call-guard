@@ -131,6 +131,8 @@ class CallState:
     def mark_untranslated(self) -> None:
         """A backup STT (no English translation) took over: the English rules can no longer clear the call."""
         self.untranslated = True
+        if self.verdict == "genuine":
+            self.verdict = "suspicious"
 
     def add_turn(self, text: str) -> None:
         cleaned = text.strip()
